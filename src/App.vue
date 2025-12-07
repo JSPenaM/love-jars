@@ -131,9 +131,26 @@ const closeModal = () => {
           v-for="jar in jars"
           :key="jar.id"
           class="jar-card"
+          :class="`jar-${jar.id}`"
           @click="openModal(jar.id)"
         >
-          <div class="jar-emoji">{{ jar.emoji }}</div>
+          <div class="jar-container">
+            <!-- Tapa del frasco -->
+            <div class="jar-lid"></div>
+            <!-- Cuerpo del frasco -->
+            <div class="jar-body">
+              <!-- Efecto de brillo/reflejo -->
+              <div class="jar-shine"></div>
+              <!-- Partículas flotantes -->
+              <div class="jar-particles">
+                <span class="particle" v-for="n in 8" :key="n" :style="{ animationDelay: `${n * 0.2}s` }"></span>
+              </div>
+              <!-- Contenido decorativo -->
+              <div class="jar-content">
+                <span class="jar-icon">{{ jar.emoji }}</span>
+              </div>
+            </div>
+          </div>
           <p class="jar-title">{{ jar.title }}</p>
         </div>
       </div>
@@ -234,12 +251,17 @@ const closeModal = () => {
 .jar-card {
   background: rgba(255, 255, 255, 0.95);
   border-radius: 20px;
-  padding: 2.5rem 1.5rem;
+  padding: 2rem 1.5rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.4s ease;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   animation: scaleIn 0.5s ease-out;
   animation-fill-mode: both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: visible;
 }
 
 .jar-card:nth-child(1) {
@@ -271,20 +293,189 @@ const closeModal = () => {
   background: rgba(255, 255, 255, 1);
 }
 
-.jar-emoji {
-  font-size: 4rem;
-  margin-bottom: 1rem;
-  transition: transform 0.3s ease;
+.jar-card:hover .jar-container {
+  transform: scale(1.1);
 }
 
-.jar-card:hover .jar-emoji {
-  transform: scale(1.2) rotate(5deg);
+.jar-card:hover .jar-lid {
+  transform: translateY(-3px) rotate(5deg);
+}
+
+/* Contenedor del frasco */
+.jar-container {
+  position: relative;
+  width: 120px;
+  height: 160px;
+  margin-bottom: 1.5rem;
+  transition: transform 0.4s ease;
+}
+
+/* Tapa del frasco */
+.jar-lid {
+  width: 100%;
+  height: 25px;
+  background: linear-gradient(135deg, #d4a574 0%, #c8965f 100%);
+  border-radius: 8px 8px 2px 2px;
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s ease;
+}
+
+.jar-lid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+/* Cuerpo del frasco */
+.jar-body {
+  width: 100%;
+  height: 135px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+  border-radius: 0 0 15px 15px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1), 0 4px 15px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+/* Efecto de brillo */
+.jar-shine {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  width: 40px;
+  height: 60px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, transparent 100%);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  animation: shine 3s ease-in-out infinite;
+}
+
+@keyframes shine {
+  0%, 100% {
+    opacity: 0.3;
+    transform: rotate(-20deg) scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: rotate(-20deg) scale(1.2);
+  }
+}
+
+/* Partículas flotantes */
+.jar-particles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 182, 193, 0.6);
+  border-radius: 50%;
+  animation: float 4s ease-in-out infinite;
+}
+
+.particle:nth-child(1) { top: 20%; left: 20%; }
+.particle:nth-child(2) { top: 30%; left: 70%; animation-delay: 0.5s; }
+.particle:nth-child(3) { top: 50%; left: 30%; animation-delay: 1s; }
+.particle:nth-child(4) { top: 60%; left: 80%; animation-delay: 1.5s; }
+.particle:nth-child(5) { top: 70%; left: 15%; animation-delay: 2s; }
+.particle:nth-child(6) { top: 40%; left: 50%; animation-delay: 2.5s; }
+.particle:nth-child(7) { top: 80%; left: 60%; animation-delay: 3s; }
+.particle:nth-child(8) { top: 25%; left: 45%; animation-delay: 3.5s; }
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.4;
+  }
+  25% {
+    transform: translateY(-10px) translateX(5px);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-5px) translateX(-5px);
+    opacity: 0.6;
+  }
+  75% {
+    transform: translateY(-15px) translateX(3px);
+    opacity: 0.9;
+  }
+}
+
+/* Contenido del frasco */
+.jar-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.jar-icon {
+  font-size: 3.5rem;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Colores temáticos por tipo de frasco */
+.jar-sad .jar-body {
+  background: linear-gradient(135deg, rgba(173, 216, 230, 0.9) 0%, rgba(176, 224, 230, 0.7) 100%);
+  border-color: rgba(173, 216, 230, 0.8);
+}
+
+.jar-sad .particle {
+  background: rgba(135, 206, 250, 0.6);
+}
+
+.jar-happy .jar-body {
+  background: linear-gradient(135deg, rgba(255, 218, 185, 0.9) 0%, rgba(255, 228, 196, 0.7) 100%);
+  border-color: rgba(255, 218, 185, 0.8);
+}
+
+.jar-happy .particle {
+  background: rgba(255, 182, 193, 0.6);
+}
+
+.jar-miss .jar-body {
+  background: linear-gradient(135deg, rgba(221, 160, 221, 0.9) 0%, rgba(238, 130, 238, 0.7) 100%);
+  border-color: rgba(221, 160, 221, 0.8);
+}
+
+.jar-miss .particle {
+  background: rgba(255, 182, 193, 0.6);
 }
 
 .jar-title {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   color: #d63384;
   font-weight: 600;
+  margin-top: 0.5rem;
+  text-align: center;
 }
 
 /* Modal Styles */
@@ -454,6 +645,15 @@ const closeModal = () => {
   
   .jar-card {
     padding: 2rem 1rem;
+  }
+  
+  .jar-container {
+    width: 100px;
+    height: 135px;
+  }
+  
+  .jar-icon {
+    font-size: 3rem;
   }
   
   .modal-content {
