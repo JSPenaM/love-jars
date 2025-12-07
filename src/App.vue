@@ -1,7 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const activeModal = ref(null)
+const currentMessage = ref(null)
+const usedMessages = ref({
+  sad: [],
+  happy: [],
+  miss: []
+})
 
 const jars = [
   {
@@ -36,12 +42,43 @@ const jars = [
   }
 ]
 
+const getCurrentJar = computed(() => {
+  return jars.find(j => j.id === activeModal.value)
+})
+
+const getRemainingMessages = (jarId) => {
+  const jar = jars.find(j => j.id === jarId)
+  if (!jar) return 0
+  return jar.messages.length - usedMessages.value[jarId].length
+}
+
 const openModal = (jarId) => {
+  const jar = jars.find(j => j.id === jarId)
+  if (!jar) return
+
+  // Obtener índices de mensajes no usados
+  const allIndices = jar.messages.map((_, index) => index)
+  const unusedIndices = allIndices.filter(index => !usedMessages.value[jarId].includes(index))
+
+  // Si ya se mostraron todos, reiniciar
+  if (unusedIndices.length === 0) {
+    usedMessages.value[jarId] = []
+    unusedIndices.push(...allIndices)
+  }
+
+  // Seleccionar un mensaje aleatorio de los no usados
+  const randomIndex = unusedIndices[Math.floor(Math.random() * unusedIndices.length)]
+  currentMessage.value = jar.messages[randomIndex]
+
+  // Marcar como usado
+  usedMessages.value[jarId].push(randomIndex)
+
   activeModal.value = jarId
 }
 
 const closeModal = () => {
   activeModal.value = null
+  currentMessage.value = null
 }
 </script>
 
@@ -70,16 +107,17 @@ const closeModal = () => {
         <div class="modal-content" @click.stop>
           <button class="close-btn" @click="closeModal">×</button>
           <div class="modal-header">
-            <h2>{{ jars.find(j => j.id === activeModal)?.emoji }} {{ jars.find(j => j.id === activeModal)?.title }}</h2>
+            <h2>{{ getCurrentJar?.emoji }} {{ getCurrentJar?.title }}</h2>
+            <p class="remaining-indicator" v-if="getRemainingMessages(activeModal) > 0">
+              Te quedan {{ getRemainingMessages(activeModal) }} mensaje{{ getRemainingMessages(activeModal) > 1 ? 's' : '' }} por descubrir 💕
+            </p>
+            <p class="remaining-indicator completed" v-else>
+              ¡Has leído todos los mensajes! Vuelve a abrir para verlos de nuevo 🔄
+            </p>
           </div>
           <div class="messages-container">
-            <div
-              v-for="(message, index) in jars.find(j => j.id === activeModal)?.messages"
-              :key="index"
-              class="message-paper"
-              :style="{ animationDelay: `${index * 0.1}s` }"
-            >
-              {{ message }}
+            <div class="message-paper" v-if="currentMessage">
+              {{ currentMessage }}
             </div>
           </div>
         </div>
@@ -284,30 +322,47 @@ const closeModal = () => {
   font-size: 2rem;
   color: #d63384;
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 0.5rem;
+}
+
+.remaining-indicator {
+  font-size: 0.9rem;
+  color: #ff6b9d;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.remaining-indicator.completed {
+  color: #42b883;
+  font-weight: 600;
 }
 
 .messages-container {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  align-items: center;
 }
 
 .message-paper {
   background: rgba(255, 255, 255, 0.9);
-  padding: 1.5rem;
+  padding: 2rem;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   border-left: 4px solid #ff9ec4;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   color: #333;
-  line-height: 1.6;
+  line-height: 1.8;
   animation: paperFadeIn 0.5s ease-out;
   animation-fill-mode: both;
   transition: transform 0.2s ease;
+  text-align: center;
+  width: 100%;
+  max-width: 500px;
 }
 
 .message-paper:hover {
-  transform: translateX(5px);
+  transform: translateX(5px) scale(1.02);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
