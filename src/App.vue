@@ -1,5 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+
+const STORAGE_KEY = 'love-jars-used-messages'
 
 const activeModal = ref(null)
 const currentMessage = ref(null)
@@ -8,6 +10,42 @@ const usedMessages = ref({
   happy: [],
   miss: []
 })
+
+// Cargar estado desde localStorage
+const loadUsedMessages = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      usedMessages.value = {
+        sad: parsed.sad || [],
+        happy: parsed.happy || [],
+        miss: parsed.miss || []
+      }
+    }
+  } catch (error) {
+    console.error('Error al cargar mensajes usados:', error)
+  }
+}
+
+// Guardar estado en localStorage
+const saveUsedMessages = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(usedMessages.value))
+  } catch (error) {
+    console.error('Error al guardar mensajes usados:', error)
+  }
+}
+
+// Cargar al montar el componente
+onMounted(() => {
+  loadUsedMessages()
+})
+
+// Guardar automáticamente cuando cambie usedMessages
+watch(usedMessages, () => {
+  saveUsedMessages()
+}, { deep: true })
 
 const jars = [
   {
